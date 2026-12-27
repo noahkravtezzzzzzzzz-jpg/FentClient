@@ -71,7 +71,7 @@ public final class SculptedCharacters {
         int[] palette={0x30201C,0x4B2E27,0x684438,0x805B49,0x241B1A};
         for(int row=0;row<3;row++) for(int i=-3;i<=3;i++) {
             float x=i*1.65f, y=-8.1f+row*1.5f+(Math.abs(i)%2)*0.35f;
-            s.ball(x,y,0.15f,palette[(i+row+8)%palette.length],1.55f,1.5f,1.65f);
+            s.ball(x,y,0.15f,1.55f,1.5f,1.65f,palette[(i+row+8)%palette.length]);
         }
         for(int side=-1;side<=1;side+=2) for(int i=0;i<4;i++)
             s.ball(side*(4.1f+i*0.18f),-4.4f+i*1.35f,0.15f,1.45f,1.55f,1.35f,palette[(i+side+5)%palette.length]);
