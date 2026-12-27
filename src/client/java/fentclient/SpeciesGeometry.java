@@ -22,7 +22,7 @@ public final class SpeciesGeometry {
   }
  }
  public static void arm(Shapes s,Config.Look l,int side){
-  float x=side*4; int c=switch(l){case FROG->0x69B94B;case CAT->0xB9A18A;case FOX->0xD87532;case PANDA->0x25252B;case AXOLOTL->0xE78FA9;case DRAGON->0x477D5E;case ROBOT->0x7C8998;case PENGUIN->0x252D39;case MUSHROOM->0xE9D8BE;default->0x8A6B56;};
+  float x=0; int c=switch(l){case FROG->0x69B94B;case CAT->0xB9A18A;case FOX->0xD87532;case PANDA->0x25252B;case AXOLOTL->0xE78FA9;case DRAGON->0x477D5E;case ROBOT->0x7C8998;case PENGUIN->0x252D39;case MUSHROOM->0xE9D8BE;default->0x8A6B56;};
   if(l==Config.Look.ROBOT){s.box(x-1.7f,0,-1.7f,x+1.7f,7,1.7f,c);s.box(x-2,2,-2,x+2,4,2,0xAAB7C5);s.box(x-1.4f,7,-1.4f,x+1.4f,9,1.4f,0x35D9F5);return;}
   s.loft(x,0,c,r(-1,1,1),r(2,1.8f,1.6f),r(6,1.4f,1.3f),r(8,1,1));
   if(l==Config.Look.FROG||l==Config.Look.CAT||l==Config.Look.FOX||l==Config.Look.PANDA){s.ball(x,8,0,1.7f,1.2f,1.5f,c);for(int i=-1;i<=1;i++)s.ball(x+i,9,-.6f,.4f,.7f,.35f,0xE8D8C5);}
