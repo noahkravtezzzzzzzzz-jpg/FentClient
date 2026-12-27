@@ -145,6 +145,7 @@ public class Characters {
 
 	public static void body(Shapes s) {
 		if (c().look == Config.Look.HAND_GUY) { SculptedCharacters.handBody(s, skin()); return; }
+		if (c().look.ordinal() >= Config.Look.CURLY.ordinal()) { SpeciesGeometry.body(s, c().look); return; }
 		int skin = skin(), cloth = cloth(), accent = accent();
 		Config.Outfit outfit = c().outfit;
 		float front; // how far the chest sticks out
