@@ -50,7 +50,7 @@ public class SettingsScreen extends Screen {
 			open("Keystroke settings", "keys");
 			rows.add(new Row("Move HUD boxes", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new HudEditScreen(this))));
 		} else if (tab == 1) {
-			pick("Character", () -> c.look.name(), d -> c.look = turn(c.look, d));
+			rows.add(new Row("Choose character", () -> c.look.name().replace('_', ' '), () -> -1, d -> { page = "characters"; build(); }));
 			pick("Outfit", () -> c.outfit.name(), d -> c.outfit = turn(c.outfit, d));
 			pick("Hat", () -> c.hat.name(), d -> c.hat = turn(c.hat, d));
 			pick("Glasses", () -> c.glasses.name(), d -> c.glasses = turn(c.glasses, d));
@@ -138,6 +138,19 @@ public class SettingsScreen extends Screen {
 			g.text(font, TABS[i], tx + 25 - font.width(TABS[i]) / 2, y + 29, i == tab ? 0xFFFFFFFF : 0xFF33334A, false);
 		}
 
+        if ("characters".equals(page)) {
+            Config.Look[] looks = Config.Look.values();
+            int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
+            for (int i = 0; i < looks.length; i++) {
+                int col = i % 3, row = i / 3;
+                int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
+                if (mx >= bx && mx < bx + cw && my >= by && my < by + ch) {
+                    Config.get().look = looks[i];
+                    Config.save();
+                    return true;
+                }
+            }
+        }
 		int ry = y + 48;
 		for (Row row : rows) {
 			boolean hover = mouseX >= x && mouseX < x + W && mouseY >= ry && mouseY < ry + ROW;
@@ -155,6 +168,19 @@ public class SettingsScreen extends Screen {
 			}
 			ry += ROW;
 		}
+        if ("characters".equals(page)) {
+            Config.Look[] looks = Config.Look.values();
+            int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
+            for (int i = 0; i < looks.length; i++) {
+                int col = i % 3, row = i / 3;
+                int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
+                boolean selected = Config.get().look == looks[i];
+                boolean hover = mouseX >= bx && mouseX < bx + cw && mouseY >= by && mouseY < by + ch;
+                Draw.round(g, bx, by, cw, ch, 6, selected ? 0xFF6C5CE7 : hover ? 0xFFFFFFFF : 0xAFFFFFFF);
+                String label = looks[i].name().replace('_', ' ');
+                g.text(font, label, bx + 6, by + 7, selected ? 0xFFFFFFFF : 0xFF26263A, false);
+            }
+        }
 	}
 
 	@Override
