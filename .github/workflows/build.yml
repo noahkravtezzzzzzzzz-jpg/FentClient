@@ -36,7 +36,7 @@ jobs:
         uses: gradle/actions/wrapper-validation@v4
 
       - name: Build mod
-        run: ./gradlew --no-daemon clean build
+        run: bash ./gradlew --no-daemon clean build
 
       - name: Verify distributable JAR
         shell: bash
