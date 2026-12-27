@@ -12,7 +12,10 @@ import net.minecraft.world.item.Items;
 public class Hud {
 	public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		if (Minecraft.getInstance().player == null) return;
+		Clicks.sample();
 		for (int i = 0; i < 4; i++) box(g, i);
+		ModuleHud.cps(g);
+		ModuleHud.keys(g);
 	}
 
 	public static boolean enabled(int i) {

@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 public class HudEditScreen extends Screen {
 	private final Screen parent;
-	private final int[][] bounds = new int[4][4];
+	private final int[][] bounds = new int[6][4];
 	private int dragging = -1;
 	private int grabX, grabY;
 
@@ -19,13 +19,15 @@ public class HudEditScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		for (int i = 0; i < 4; i++) bounds[i] = Hud.box(g, i);
+		bounds[4] = ModuleHud.cps(g);
+		bounds[5] = ModuleHud.keys(g);
 		String help = "Drag the boxes. Press Esc when done.";
 		g.text(font, help, width / 2 - font.width(help) / 2, height / 2, 0xFFFFFFFF, true);
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < 6; i++) {
 			int[] b = bounds[i];
 			if (event.x() >= b[0] && event.x() < b[0] + b[2] && event.y() >= b[1] && event.y() < b[1] + b[3]) {
 				dragging = i;

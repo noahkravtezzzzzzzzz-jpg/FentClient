@@ -35,6 +35,7 @@ public class FentClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			Emotes.tick(client);
 			trail(client);
+			DamageNumbers.tick(client);
 			while (emoteKey.consumeClick()) {
 				client.gui.setScreen(new EmoteWheel());
 			}
@@ -50,6 +51,8 @@ public class FentClient implements ClientModInitializer {
 						.pos(6, 6).size(90, 20).build());
 			}
 		});
+
+		DamageNumbers.register();
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("fentclient", "hud"), Hud::render);
 

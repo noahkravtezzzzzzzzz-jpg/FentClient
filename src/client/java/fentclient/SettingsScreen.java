@@ -11,11 +11,14 @@ import net.minecraft.network.chat.Component;
 
 /** White glass menu. Left click goes forward, right click goes back. */
 public class SettingsScreen extends Screen {
-	private static final int W = 270;
-	private static final int H = 224;
-	private static final int ROW = 19;
-	private static final String[] TABS = {"HUD", "Character", "World", "Crosshair"};
+	private static final int W = 330;
+	private static final int H = 234;
+	private static final int ROW = 18;
+	private static final String[] TABS = {"HUD", "Character", "World", "Crosshair", "Visuals", "Donut SMP"};
+	private static final int TAB = 52;
 	private static int tab = 1;
+	/** Name of the open module settings page, or null. */
+	private String page;
 
 	private interface Step { void go(int direction); }
 
@@ -33,12 +36,18 @@ public class SettingsScreen extends Screen {
 	private void build() {
 		rows.clear();
 		Config c = Config.get();
-		if (tab == 0) {
+		if (page != null) {
+			module(c);
+		} else if (tab == 0) {
 			toggle("FPS", () -> c.fps, () -> c.fps = !c.fps);
 			toggle("Coordinates", () -> c.coords, () -> c.coords = !c.coords);
 			toggle("Totem count", () -> c.totems, () -> c.totems = !c.totems);
 			toggle("Armor durability", () -> c.armor, () -> c.armor = !c.armor);
 			pick("Box style", () -> c.hudStyle.name(), d -> c.hudStyle = turn(c.hudStyle, d));
+			toggle("CPS counter", () -> c.cps, () -> c.cps = !c.cps);
+			open("CPS settings", "cps");
+			toggle("Keystrokes", () -> c.keystrokes, () -> c.keystrokes = !c.keystrokes);
+			open("Keystroke settings", "keys");
 			rows.add(new Row("Move HUD boxes", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new HudEditScreen(this))));
 		} else if (tab == 1) {
 			pick("Character", () -> c.look.name(), d -> c.look = turn(c.look, d));
@@ -54,10 +63,49 @@ public class SettingsScreen extends Screen {
 			color("Walking trail", () -> c.trailColor, d -> c.trailColor = wrap(c.trailColor + d));
 			toggle("Hit effect", () -> c.hitParticles, () -> c.hitParticles = !c.hitParticles);
 			color("Hit color", () -> c.hitColor, d -> c.hitColor = wrap(c.hitColor + d));
+		} else if (tab == 4) {
+			toggle("Fullbright", () -> c.fullbright, () -> c.fullbright = !c.fullbright);
+			pick("Brightness", () -> c.brightness * 10 + "%", d -> c.brightness = 4 + Math.floorMod(c.brightness - 4 + d, 7));
+			toggle("Damage numbers", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
+			open("Damage number settings", "damage");
+			pick("On DonutSMP", () -> "BOTH BLOCKED", d -> { });
+		} else if (tab == 5) {
+			rows.add(new Row("Shop price tracker", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new PriceScreen(this))));
+			rows.add(new Row("Item value calculator", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new CalculatorScreen(this))));
 		} else {
 			pick("Style", () -> c.crosshair.name(), d -> c.crosshair = turn(c.crosshair, d));
 			color("Color", () -> c.crossColor, d -> c.crossColor = wrap(c.crossColor + d));
 			pick("Size", () -> String.valueOf(c.crossSize), d -> c.crossSize = 2 + Math.floorMod(c.crossSize - 2 + d, 7));
+		}
+	}
+
+	private void open(String name, String target) {
+		rows.add(new Row(name, () -> "OPEN", () -> -1, d -> { page = target; build(); }));
+	}
+
+	private void module(Config c) {
+		rows.add(new Row("< Back", () -> "", () -> -1, d -> { page = null; build(); }));
+		if (page.equals("cps")) {
+			toggle("Left click (LMB)", () -> c.cpsLeft, () -> c.cpsLeft = !c.cpsLeft);
+			toggle("Right click (RMB)", () -> c.cpsRight, () -> c.cpsRight = !c.cpsRight);
+			toggle("Background", () -> c.cpsBack, () -> c.cpsBack = !c.cpsBack);
+			color("Background color", () -> c.cpsBackColor, d -> c.cpsBackColor = wrap(c.cpsBackColor + d));
+			color("Text color", () -> c.cpsTextColor, d -> c.cpsTextColor = wrap(c.cpsTextColor + d));
+			pick("Font", () -> c.cpsFont.name(), d -> c.cpsFont = turn(c.cpsFont, d));
+		} else if (page.equals("keys")) {
+			toggle("Mouse buttons", () -> c.keyMouse, () -> c.keyMouse = !c.keyMouse);
+			toggle("Background", () -> c.keyBack, () -> c.keyBack = !c.keyBack);
+			color("Background color", () -> c.keyBackColor, d -> c.keyBackColor = wrap(c.keyBackColor + d));
+			color("Pressed color", () -> c.keyPressedColor, d -> c.keyPressedColor = wrap(c.keyPressedColor + d));
+			color("Text color", () -> c.keyTextColor, d -> c.keyTextColor = wrap(c.keyTextColor + d));
+			pick("Key size", () -> String.valueOf(c.keySize), d -> c.keySize = 18 + Math.floorMod(c.keySize - 18 + 2 * d, 14));
+			pick("Spacing", () -> String.valueOf(c.keyGap), d -> c.keyGap = Math.floorMod(c.keyGap + d, 7));
+			pick("Font", () -> c.keyFont.name(), d -> c.keyFont = turn(c.keyFont, d));
+		} else {
+			color("Color", () -> c.damageColor, d -> c.damageColor = wrap(c.damageColor + d));
+			pick("Size", () -> String.valueOf(c.damageSize), d -> c.damageSize = 1 + Math.floorMod(c.damageSize - 1 + d, 5));
+			pick("Animation", () -> c.damageAnimation.name(), d -> c.damageAnimation = turn(c.damageAnimation, d));
+			pick("Seconds shown", () -> String.valueOf(c.damageDuration / 2.0), d -> c.damageDuration = 1 + Math.floorMod(c.damageDuration - 1 + d, 6));
 		}
 	}
 
@@ -93,23 +141,23 @@ public class SettingsScreen extends Screen {
 		g.text(font, "FentClient", x + 12, y + 10, 0xFF1B1B28, false);
 
 		for (int i = 0; i < TABS.length; i++) {
-			int tx = x + 8 + i * 64;
-			Draw.round(g, tx, y + 24, 62, 18, 8, i == tab ? 0xFF6C5CE7 : 0x80FFFFFF);
-			g.text(font, TABS[i], tx + 31 - font.width(TABS[i]) / 2, y + 29, i == tab ? 0xFFFFFFFF : 0xFF33334A, false);
+			int tx = x + 9 + i * TAB;
+			Draw.round(g, tx, y + 24, TAB - 2, 18, 8, i == tab ? 0xFF6C5CE7 : 0x80FFFFFF);
+			g.text(font, TABS[i], tx + 25 - font.width(TABS[i]) / 2, y + 29, i == tab ? 0xFFFFFFFF : 0xFF33334A, false);
 		}
 
 		int ry = y + 48;
 		for (Row row : rows) {
 			boolean hover = mouseX >= x && mouseX < x + W && mouseY >= ry && mouseY < ry + ROW;
 			Draw.round(g, x + 8, ry, W - 16, ROW - 2, 7, hover ? 0xFFFFFFFF : 0x90FFFFFF);
-			g.text(font, row.name(), x + 16, ry + 5, 0xFF26263A, false);
+			g.text(font, row.name(), x + 16, ry + 4, 0xFF26263A, false);
 			String value = row.value().get();
 			boolean on = value.equals("ON"), off = value.equals("OFF");
 			if (on || off) { // sliding switch
 				Draw.round(g, x + W - 46, ry + 3, 28, 11, 6, on ? 0xFF6C5CE7 : 0xFFC9CAD6);
 				Draw.round(g, on ? x + W - 29 : x + W - 45, ry + 4, 9, 9, 5, 0xFFFFFFFF);
 			} else {
-				g.text(font, value, x + W - 18 - font.width(value), ry + 5, 0xFF5A49D6, false);
+				g.text(font, value, x + W - 18 - font.width(value), ry + 4, 0xFF5A49D6, false);
 				int swatch = row.swatch().getAsInt();
 				if (swatch >= 0) Draw.round(g, x + W - 34 - font.width(value), ry + 3, 11, 11, 5, 0xFF000000 | swatch);
 			}
@@ -122,9 +170,10 @@ public class SettingsScreen extends Screen {
 		int x = left(), y = top();
 		double mx = event.x(), my = event.y();
 		for (int i = 0; i < TABS.length; i++) {
-			int tx = x + 8 + i * 64;
-			if (mx >= tx && mx < tx + 62 && my >= y + 24 && my < y + 42) {
+			int tx = x + 9 + i * TAB;
+			if (mx >= tx && mx < tx + TAB - 2 && my >= y + 24 && my < y + 42) {
 				tab = i;
+				page = null;
 				build();
 				return true;
 			}

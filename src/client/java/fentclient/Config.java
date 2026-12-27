@@ -16,6 +16,9 @@ public class Config {
 	public enum Cross { NORMAL, DOT, PLUS, CIRCLE, DIAMOND }
 	public enum HudStyle { WHITE, DARK, PINK }
 
+	public enum TextFont { DEFAULT, BOLD, ITALIC, THIN }
+	public enum Animation { RISE, POP, STILL }
+
 	/** Index 0 means "keep the character's own color". */
 	public static final String[] COLOR_NAMES = {"Default", "White", "Black", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "Pink", "Brown"};
 	public static final int[] COLORS = {0, 0xF4F4F4, 0x25252C, 0xE0393E, 0xF28C28, 0xF5D33B, 0x4CB944, 0x35D0E0, 0x3566E0, 0x8E4FD1, 0xF27FB2, 0x8A5A38};
@@ -26,8 +29,35 @@ public class Config {
 	public boolean totems = true;
 	public HudStyle hudStyle = HudStyle.WHITE;
 	// position of each HUD box: fps, coords, totems, armor
-	public int[] hudX = {6, 6, 6, 6};
-	public int[] hudY = {6, 24, 42, 60};
+	public int[] hudX = {6, 6, 6, 6, 150, 150};
+	public int[] hudY = {6, 24, 42, 60, 6, 28};
+
+	public boolean cps = false;
+	public boolean cpsLeft = true;
+	public boolean cpsRight = true;
+	public boolean cpsBack = true;
+	public int cpsBackColor = 0;
+	public int cpsTextColor = 0;
+	public TextFont cpsFont = TextFont.DEFAULT;
+
+	public boolean keystrokes = false;
+	public boolean keyMouse = true;
+	public boolean keyBack = true;
+	public int keyBackColor = 0;
+	public int keyPressedColor = 0;
+	public int keyTextColor = 0;
+	public int keySize = 22;
+	public int keyGap = 2;
+	public TextFont keyFont = TextFont.DEFAULT;
+
+	public boolean fullbright = false;
+	public int brightness = 8;
+
+	public boolean damageNumbers = false;
+	public int damageColor = 3;
+	public int damageSize = 2;
+	public int damageDuration = 2;
+	public Animation damageAnimation = Animation.RISE;
 
 	public Look look = Look.SHEEP;
 	public Outfit outfit = Outfit.HOODIE;
@@ -72,8 +102,17 @@ public class Config {
 		if (sky == null) sky = Sky.NORMAL;
 		if (crosshair == null) crosshair = Cross.NORMAL;
 		if (hudStyle == null) hudStyle = HudStyle.WHITE;
-		if (hudX == null || hudX.length != 4) hudX = new int[] {6, 6, 6, 6};
-		if (hudY == null || hudY.length != 4) hudY = new int[] {6, 24, 42, 60};
+		// keeps positions saved by 2.0, which had four boxes
+		hudX = grow(hudX, new int[] {6, 6, 6, 6, 150, 150});
+		hudY = grow(hudY, new int[] {6, 24, 42, 60, 6, 28});
+		if (cpsFont == null) cpsFont = TextFont.DEFAULT;
+		if (keyFont == null) keyFont = TextFont.DEFAULT;
+		if (damageAnimation == null) damageAnimation = Animation.RISE;
+	}
+
+	private static int[] grow(int[] saved, int[] defaults) {
+		if (saved != null) System.arraycopy(saved, 0, defaults, 0, Math.min(saved.length, defaults.length));
+		return defaults;
 	}
 
 	/** The chosen color, or the fallback when "Default" is picked. */
