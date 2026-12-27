@@ -39,6 +39,10 @@ public class Characters {
 	}
 
 	public static void head(Shapes s) {
+		if (c().look.ordinal() >= Config.Look.HAND_GUY.ordinal()) {
+			if (c().look != Config.Look.HAND_GUY) SculptedCharacters.head(s);
+			return;
+		}
 		int skin = skin();
 		float top, eyeY, faceZ;
 		switch (c().look) {
@@ -96,8 +100,6 @@ public class Characters {
 				top = -9; eyeY = -4.8f; faceZ = -5.6f;
 			}
 		}
-
-		SculptedCharacters.head(s);
 
 		switch (c().hat) {
 			case TOP_HAT -> {
