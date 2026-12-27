@@ -155,6 +155,7 @@ public class SettingsScreen extends Screen {
 			}
 			ry += ROW;
 		}
+        // Draw the character picker as a direct-selection grid; the click handler below uses the same bounds.
         if ("characters".equals(page)) {
             Config.Look[] looks = Config.Look.values();
             int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
