@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /** Draws faceted, many-sided shapes. All sizes are in model pixels, y points down. */
 public class Shapes {
-	private static final int SIDES = 10;
+	private static final int SIDES = 16;
 
 	private final PoseStack.Pose pose;
 	private final VertexConsumer out;
