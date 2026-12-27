@@ -40,7 +40,7 @@ public class Characters {
 
 	public static void head(Shapes s) {
 		if (c().look.ordinal() >= Config.Look.HAND_GUY.ordinal()) {
-			if (c().look != Config.Look.HAND_GUY) SculptedCharacters.head(s);
+			if (c().look != Config.Look.HAND_GUY) { SpeciesGeometry.head(s, c().look); SculptedCharacters.head(s); }
 			return;
 		}
 		int skin = skin();
