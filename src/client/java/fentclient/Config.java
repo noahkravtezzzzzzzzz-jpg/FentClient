@@ -17,7 +17,6 @@ public class Config {
 	public enum HudStyle { WHITE, DARK, PINK }
 
 	public enum TextFont { DEFAULT, BOLD, ITALIC, THIN }
-	public enum Animation { RISE, POP, STILL }
 
 	/** Index 0 means "keep the character's own color". */
 	public static final String[] COLOR_NAMES = {"Default", "White", "Black", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "Pink", "Brown"};
@@ -52,12 +51,6 @@ public class Config {
 
 	public boolean fullbright = false;
 	public int brightness = 8;
-
-	public boolean damageNumbers = false;
-	public int damageColor = 3;
-	public int damageSize = 2;
-	public int damageDuration = 2;
-	public Animation damageAnimation = Animation.RISE;
 
 	public Look look = Look.SHEEP;
 	public Outfit outfit = Outfit.HOODIE;
@@ -107,7 +100,6 @@ public class Config {
 		hudY = grow(hudY, new int[] {6, 24, 42, 60, 6, 28});
 		if (cpsFont == null) cpsFont = TextFont.DEFAULT;
 		if (keyFont == null) keyFont = TextFont.DEFAULT;
-		if (damageAnimation == null) damageAnimation = Animation.RISE;
 	}
 
 	private static int[] grow(int[] saved, int[] defaults) {

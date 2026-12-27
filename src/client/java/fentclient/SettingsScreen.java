@@ -66,9 +66,6 @@ public class SettingsScreen extends Screen {
 		} else if (tab == 4) {
 			toggle("Fullbright", () -> c.fullbright, () -> c.fullbright = !c.fullbright);
 			pick("Brightness", () -> c.brightness * 10 + "%", d -> c.brightness = 4 + Math.floorMod(c.brightness - 4 + d, 7));
-			toggle("Damage numbers", () -> c.damageNumbers, () -> c.damageNumbers = !c.damageNumbers);
-			open("Damage number settings", "damage");
-			pick("On DonutSMP", () -> "BOTH BLOCKED", d -> { });
 		} else if (tab == 5) {
 			rows.add(new Row("Shop price tracker", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new PriceScreen(this))));
 			rows.add(new Row("Item value calculator", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new CalculatorScreen(this))));
@@ -101,11 +98,6 @@ public class SettingsScreen extends Screen {
 			pick("Key size", () -> String.valueOf(c.keySize), d -> c.keySize = 18 + Math.floorMod(c.keySize - 18 + 2 * d, 14));
 			pick("Spacing", () -> String.valueOf(c.keyGap), d -> c.keyGap = Math.floorMod(c.keyGap + d, 7));
 			pick("Font", () -> c.keyFont.name(), d -> c.keyFont = turn(c.keyFont, d));
-		} else {
-			color("Color", () -> c.damageColor, d -> c.damageColor = wrap(c.damageColor + d));
-			pick("Size", () -> String.valueOf(c.damageSize), d -> c.damageSize = 1 + Math.floorMod(c.damageSize - 1 + d, 5));
-			pick("Animation", () -> c.damageAnimation.name(), d -> c.damageAnimation = turn(c.damageAnimation, d));
-			pick("Seconds shown", () -> String.valueOf(c.damageDuration / 2.0), d -> c.damageDuration = 1 + Math.floorMod(c.damageDuration - 1 + d, 6));
 		}
 	}
 

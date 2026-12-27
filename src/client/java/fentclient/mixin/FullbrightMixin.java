@@ -1,7 +1,6 @@
 package fentclient.mixin;
 
 import fentclient.Config;
-import fentclient.Modules;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import org.joml.Vector3f;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FullbrightMixin {
 	@Inject(method = "extract", at = @At("RETURN"))
 	private void fentclient$fullbright(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
-		if (!Modules.fullbright()) return;
+		if (!Config.get().fullbright) return;
 		float level = Config.get().brightness / 10f;
 		state.ambientColor = new Vector3f(level, level, level);
 		state.needsUpdate = true;
