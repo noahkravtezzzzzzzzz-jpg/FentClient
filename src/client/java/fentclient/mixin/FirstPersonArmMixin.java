@@ -28,6 +28,11 @@ public abstract class FirstPersonArmMixin {
 
 	private static void fentclient$arm(PoseStack pose, SubmitNodeCollector collector, int light, int side, CallbackInfo ci) {
 		if (Config.get().look == Config.Look.OFF) return;
+		if (Config.get().look == Config.Look.HAND_GUY) {
+			LookLayer.draw(pose, collector, LookLayer.brightness(light), s -> Characters.body(s));
+			ci.cancel();
+			return;
+		}
 		pose.pushPose();
 		pose.translate(side * 5 / 16f, 2 / 16f, 0);
 		pose.mulPose(Axis.ZP.rotation(side * -0.1f));
