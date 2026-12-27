@@ -138,19 +138,6 @@ public class SettingsScreen extends Screen {
 			g.text(font, TABS[i], tx + 25 - font.width(TABS[i]) / 2, y + 29, i == tab ? 0xFFFFFFFF : 0xFF33334A, false);
 		}
 
-        if ("characters".equals(page)) {
-            Config.Look[] looks = Config.Look.values();
-            int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
-            for (int i = 0; i < looks.length; i++) {
-                int col = i % 3, row = i / 3;
-                int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
-                if (mx >= bx && mx < bx + cw && my >= by && my < by + ch) {
-                    Config.get().look = looks[i];
-                    Config.save();
-                    return true;
-                }
-            }
-        }
 		int ry = y + 48;
 		for (Row row : rows) {
 			boolean hover = mouseX >= x && mouseX < x + W && mouseY >= ry && mouseY < ry + ROW;
@@ -187,6 +174,19 @@ public class SettingsScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int x = left(), y = top();
 		double mx = event.x(), my = event.y();
+		if ("characters".equals(page)) {
+			Config.Look[] looks = Config.Look.values();
+			int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
+			for (int i = 0; i < looks.length; i++) {
+				int col = i % 3, row = i / 3;
+				int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
+				if (mx >= bx && mx < bx + cw && my >= by && my < by + ch) {
+					Config.get().look = looks[i];
+					Config.save();
+					return true;
+				}
+			}
+		}
 		for (int i = 0; i < TABS.length; i++) {
 			int tx = x + 9 + i * TAB;
 			if (mx >= tx && mx < tx + TAB - 2 && my >= y + 24 && my < y + 42) {
