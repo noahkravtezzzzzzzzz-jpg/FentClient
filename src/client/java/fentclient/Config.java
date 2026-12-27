@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class Config {
-	public enum Look { OFF, SHEEP, ALIEN, BIG_GUY, SKELETON }
+	public enum Look { OFF, SHEEP, ALIEN, BIG_GUY, SKELETON, HAND_GUY, CURLY, SHAGGY, GAMER, FROG, CAT, FOX, PANDA, AXOLOTL, DRAGON, ROBOT, PENGUIN, MUSHROOM }
 	public enum Outfit { NONE, HOODIE, SUIT, OVERALLS }
 	public enum Hat { NONE, TOP_HAT, CAP, CROWN }
 	public enum Glasses { NONE, SHADES, ROUND }
