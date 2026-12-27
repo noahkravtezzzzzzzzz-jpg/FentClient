@@ -97,6 +97,8 @@ public class Characters {
 			}
 		}
 
+		SculptedCharacters.head(s);
+
 		switch (c().hat) {
 			case TOP_HAT -> {
 				s.loft(0, 0, BLACK, r(top - 0.3f, 6, 6), r(top + 0.6f, 6, 6));
@@ -140,6 +142,7 @@ public class Characters {
 	}
 
 	public static void body(Shapes s) {
+		if (c().look == Config.Look.HAND_GUY) { SculptedCharacters.handBody(s, skin()); return; }
 		int skin = skin(), cloth = cloth(), accent = accent();
 		Config.Outfit outfit = c().outfit;
 		float front; // how far the chest sticks out
@@ -241,6 +244,7 @@ public class Characters {
 
 	/** side is -1 for the right arm and 1 for the left. */
 	public static void arm(Shapes s, int side) {
+		if (c().look == Config.Look.HAND_GUY) return;
 		int skin = skin();
 		float x = side * 1.4f;
 		boolean clothed = c().outfit != Config.Outfit.NONE;
@@ -269,6 +273,7 @@ public class Characters {
 	}
 
 	public static void leg(Shapes s) {
+		if (c().look == Config.Look.HAND_GUY) return;
 		int skin = skin();
 		boolean clothed = c().outfit != Config.Outfit.NONE;
 		int pants = c().outfit == Config.Outfit.SUIT ? 0x23232E : c().outfit == Config.Outfit.OVERALLS ? cloth() : 0x34405E;
