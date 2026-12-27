@@ -40,10 +40,12 @@ public class LookLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		float bright = brightness(light);
 		part(pose, collector, model.head, bright, Characters::head);
 		part(pose, collector, model.body, bright, Characters::body);
-		part(pose, collector, model.rightArm, bright, s -> Characters.arm(s, -1));
-		part(pose, collector, model.leftArm, bright, s -> Characters.arm(s, 1));
-		part(pose, collector, model.rightLeg, bright, Characters::leg);
-		part(pose, collector, model.leftLeg, bright, Characters::leg);
+		if (Config.get().look != Config.Look.HAND_GUY) {
+			part(pose, collector, model.rightArm, bright, s -> Characters.arm(s, -1));
+			part(pose, collector, model.leftArm, bright, s -> Characters.arm(s, 1));
+			part(pose, collector, model.rightLeg, bright, Characters::leg);
+			part(pose, collector, model.leftLeg, bright, Characters::leg);
+		}
 	}
 
 	private static void part(PoseStack pose, SubmitNodeCollector collector, ModelPart part, float bright, Consumer<Shapes> art) {
