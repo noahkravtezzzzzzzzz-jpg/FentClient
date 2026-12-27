@@ -10,7 +10,11 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - run: bash ./gradlew build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: FentClient
-          path: build/libs/
+      - name: print signatures
+        run: |
+          JAR=$(find ~/.gradle .gradle -name '*.jar' | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q net/minecraft/client/Minecraft.class && echo {}' | head -1)
+          echo "JAR=$JAR"
+          unzip -l "$JAR" | grep -oE 'net/minecraft/client/renderer/[^ ]*(Lightmap|CameraRenderState)[^ ]*' 
+          for c in net.minecraft.client.renderer.LightmapRenderStateExtractor net.minecraft.client.renderer.state.LightmapRenderState net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.OrderedSubmitNodeCollector net.minecraft.client.gui.components.EditBox net.minecraft.network.chat.FontDescription; do
+            echo "=== $c"; javap -cp "$JAR" $c || true
+          done
