@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
 /** Client side emotes. Only you see them; nothing is sent to the server. */
 public class Emotes {
 	public enum Emote {
-		NONE("Stop"), GRIDDY("Griddy"), BILLY("Billy Bounce"), DANCE("Dance");
+		NONE("Stop"), GRIDDY("Griddy"), BILLY("Billy Bounce"), DANCE("Dance"), WAVE("Wave"), FLEX("Flex"), JACKS("Jumping Jacks");
 
 		public final String label;
 
@@ -72,6 +72,20 @@ public class Emotes {
 			m.leftLeg.zRot = -0.12f;
 			m.head.zRot = -0.15f * s;
 			shift(m, 1.5f * s, 1.5f * hop);
+		} else if (current == Emote.WAVE) {
+			arm(m.rightArm, 0, 2.5f + 0.45f * s);
+			m.head.zRot = -0.1f;
+		} else if (current == Emote.FLEX) {
+			arm(m.rightArm, -0.3f, 1.8f + 0.35f * hop);
+			arm(m.leftArm, -0.3f, -1.8f - 0.35f * hop);
+			m.rightLeg.zRot = 0.2f;
+			m.leftLeg.zRot = -0.2f;
+			shift(m, 0, hop);
+		} else if (current == Emote.JACKS) {
+			arm(m.rightArm, 0, 0.3f + 2.6f * hop);
+			arm(m.leftArm, 0, -0.3f - 2.6f * hop);
+			m.rightLeg.zRot = 0.45f * hop;
+			m.leftLeg.zRot = -0.45f * hop;
 		} else {
 			arm(m.rightArm, -0.2f, 2.4f + 0.4f * s);
 			arm(m.leftArm, -0.2f, -2.4f + 0.4f * s);

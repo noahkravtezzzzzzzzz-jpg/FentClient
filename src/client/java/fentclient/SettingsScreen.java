@@ -2,17 +2,24 @@ package fentclient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
+/** White glass menu. Left click goes forward, right click goes back. */
 public class SettingsScreen extends Screen {
-	private static final int W = 220;
-	private static final int ROW = 22;
+	private static final int W = 270;
+	private static final int H = 224;
+	private static final int ROW = 19;
+	private static final String[] TABS = {"HUD", "Character", "World", "Crosshair"};
+	private static int tab = 1;
 
-	private record Row(String name, Supplier<String> value, Runnable click) {}
+	private interface Step { void go(int direction); }
+
+	private record Row(String name, Supplier<String> value, IntSupplier swatch, Step step) {}
 
 	private final Screen parent;
 	private final List<Row> rows = new ArrayList<>();
@@ -20,55 +27,116 @@ public class SettingsScreen extends Screen {
 	public SettingsScreen(Screen parent) {
 		super(Component.literal("FentClient"));
 		this.parent = parent;
+		build();
+	}
+
+	private void build() {
+		rows.clear();
 		Config c = Config.get();
-		toggle("Coordinates", () -> c.coords, () -> c.coords = !c.coords);
-		toggle("FPS", () -> c.fps, () -> c.fps = !c.fps);
-		toggle("Armor durability", () -> c.armor, () -> c.armor = !c.armor);
-		toggle("Totem count", () -> c.totems, () -> c.totems = !c.totems);
-		toggle("Hit particles", () -> c.hitParticles, () -> c.hitParticles = !c.hitParticles);
-		rows.add(new Row("My player look", () -> c.look.name(),
-				() -> c.look = Config.Look.values()[(c.look.ordinal() + 1) % Config.Look.values().length]));
+		if (tab == 0) {
+			toggle("FPS", () -> c.fps, () -> c.fps = !c.fps);
+			toggle("Coordinates", () -> c.coords, () -> c.coords = !c.coords);
+			toggle("Totem count", () -> c.totems, () -> c.totems = !c.totems);
+			toggle("Armor durability", () -> c.armor, () -> c.armor = !c.armor);
+			pick("Box style", () -> c.hudStyle.name(), d -> c.hudStyle = turn(c.hudStyle, d));
+			rows.add(new Row("Move HUD boxes", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new HudEditScreen(this))));
+		} else if (tab == 1) {
+			pick("Character", () -> c.look.name(), d -> c.look = turn(c.look, d));
+			pick("Outfit", () -> c.outfit.name(), d -> c.outfit = turn(c.outfit, d));
+			pick("Hat", () -> c.hat.name(), d -> c.hat = turn(c.hat, d));
+			pick("Glasses", () -> c.glasses.name(), d -> c.glasses = turn(c.glasses, d));
+			toggle("Gold chain", () -> c.chain, () -> c.chain = !c.chain);
+			color("Skin color", () -> c.bodyColor, d -> c.bodyColor = wrap(c.bodyColor + d));
+			color("Outfit color", () -> c.outfitColor, d -> c.outfitColor = wrap(c.outfitColor + d));
+			color("Shoes and details", () -> c.accentColor, d -> c.accentColor = wrap(c.accentColor + d));
+		} else if (tab == 2) {
+			pick("Sky", () -> c.sky.name(), d -> c.sky = turn(c.sky, d));
+			color("Walking trail", () -> c.trailColor, d -> c.trailColor = wrap(c.trailColor + d));
+			toggle("Hit effect", () -> c.hitParticles, () -> c.hitParticles = !c.hitParticles);
+			color("Hit color", () -> c.hitColor, d -> c.hitColor = wrap(c.hitColor + d));
+		} else {
+			pick("Style", () -> c.crosshair.name(), d -> c.crosshair = turn(c.crosshair, d));
+			color("Color", () -> c.crossColor, d -> c.crossColor = wrap(c.crossColor + d));
+			pick("Size", () -> String.valueOf(c.crossSize), d -> c.crossSize = 2 + Math.floorMod(c.crossSize - 2 + d, 7));
+		}
+	}
+
+	private static int wrap(int i) { return Math.floorMod(i, Config.COLORS.length); }
+
+	private static <E extends Enum<E>> E turn(E value, int d) {
+		E[] all = value.getDeclaringClass().getEnumConstants();
+		return all[Math.floorMod(value.ordinal() + d, all.length)];
 	}
 
 	private void toggle(String name, Supplier<Boolean> get, Runnable flip) {
-		rows.add(new Row(name, () -> get.get() ? "ON" : "OFF", flip));
+		rows.add(new Row(name, () -> get.get() ? "ON" : "OFF", () -> -1, d -> flip.run()));
+	}
+
+	private void pick(String name, Supplier<String> value, Step step) {
+		rows.add(new Row(name, () -> value.get().replace('_', ' '), () -> -1, step));
+	}
+
+	private void color(String name, IntSupplier index, Step step) {
+		rows.add(new Row(name, () -> Config.COLOR_NAMES[wrap(index.getAsInt())],
+				() -> Config.color(index.getAsInt(), -1), step));
 	}
 
 	private int left() { return (width - W) / 2; }
 
-	private int top() { return (height - (rows.size() * ROW + 28)) / 2; }
+	private int top() { return (height - H) / 2; }
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		int x = left();
-		int y = top();
-		g.fill(x, y, x + W, y + rows.size() * ROW + 28, 0xF5FFFFFF);
-		g.text(font, "FentClient", x + 10, y + 9, 0xFF111111, false);
-		y += 24;
+		int x = left(), y = top();
+		Draw.round(g, x - 1, y - 1, W + 2, H + 2, 13, 0x90FFFFFF);
+		Draw.round(g, x, y, W, H, 12, 0xD8F7F8FC);
+		g.text(font, "FentClient", x + 12, y + 10, 0xFF1B1B28, false);
+
+		for (int i = 0; i < TABS.length; i++) {
+			int tx = x + 8 + i * 64;
+			Draw.round(g, tx, y + 24, 62, 18, 8, i == tab ? 0xFF6C5CE7 : 0x80FFFFFF);
+			g.text(font, TABS[i], tx + 31 - font.width(TABS[i]) / 2, y + 29, i == tab ? 0xFFFFFFFF : 0xFF33334A, false);
+		}
+
+		int ry = y + 48;
 		for (Row row : rows) {
-			boolean hover = mouseX >= x && mouseX < x + W && mouseY >= y && mouseY < y + ROW;
-			if (hover) g.fill(x + 4, y, x + W - 4, y + ROW, 0xFFEDEDF0);
+			boolean hover = mouseX >= x && mouseX < x + W && mouseY >= ry && mouseY < ry + ROW;
+			Draw.round(g, x + 8, ry, W - 16, ROW - 2, 7, hover ? 0xFFFFFFFF : 0x90FFFFFF);
+			g.text(font, row.name(), x + 16, ry + 5, 0xFF26263A, false);
 			String value = row.value().get();
-			g.text(font, row.name(), x + 10, y + 7, 0xFF222222, false);
-			g.fill(x + W - 58, y + 3, x + W - 10, y + ROW - 3, value.equals("OFF") ? 0xFFCFCFD4 : 0xFF222222);
-			g.text(font, value, x + W - 34 - font.width(value) / 2, y + 7, value.equals("OFF") ? 0xFF222222 : 0xFFFFFFFF, false);
-			y += ROW;
+			boolean on = value.equals("ON"), off = value.equals("OFF");
+			if (on || off) { // sliding switch
+				Draw.round(g, x + W - 46, ry + 3, 28, 11, 6, on ? 0xFF6C5CE7 : 0xFFC9CAD6);
+				Draw.round(g, on ? x + W - 29 : x + W - 45, ry + 4, 9, 9, 5, 0xFFFFFFFF);
+			} else {
+				g.text(font, value, x + W - 18 - font.width(value), ry + 5, 0xFF5A49D6, false);
+				int swatch = row.swatch().getAsInt();
+				if (swatch >= 0) Draw.round(g, x + W - 34 - font.width(value), ry + 3, 11, 11, 5, 0xFF000000 | swatch);
+			}
+			ry += ROW;
 		}
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		int x = left();
-		int y = top() + 24;
-		if (event.button() == 0 && event.x() >= x && event.x() < x + W) {
-			for (Row row : rows) {
-				if (event.y() >= y && event.y() < y + ROW) {
-					row.click().run();
-					Config.save();
-					return true;
-				}
-				y += ROW;
+		int x = left(), y = top();
+		double mx = event.x(), my = event.y();
+		for (int i = 0; i < TABS.length; i++) {
+			int tx = x + 8 + i * 64;
+			if (mx >= tx && mx < tx + 62 && my >= y + 24 && my < y + 42) {
+				tab = i;
+				build();
+				return true;
 			}
+		}
+		int ry = y + 48;
+		for (Row row : rows) {
+			if (mx >= x + 8 && mx < x + W - 8 && my >= ry && my < ry + ROW) {
+				row.step().go(event.button() == 1 ? -1 : 1);
+				Config.save();
+				return true;
+			}
+			ry += ROW;
 		}
 		return super.mouseClicked(event, doubleClick);
 	}

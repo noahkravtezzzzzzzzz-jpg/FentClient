@@ -3,35 +3,76 @@ package fentclient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+/** Draws faceted, many-sided shapes. All sizes are in model pixels, y points down. */
 public class Shapes {
-	private static final int RINGS = 12;
-	private static final int SLICES = 18;
+	private static final int SIDES = 10;
 
-	/** A smoothly shaded rounded shape. Sizes are in blocks, y points down. */
-	public static void ellipsoid(PoseStack.Pose p, VertexConsumer v, float cx, float cy, float cz,
-			float rx, float ry, float rz, int rgb, float brightness) {
-		for (int i = 0; i < RINGS; i++) {
-			for (int j = 0; j < SLICES; j++) {
-				point(p, v, i, j, cx, cy, cz, rx, ry, rz, rgb, brightness);
-				point(p, v, i + 1, j, cx, cy, cz, rx, ry, rz, rgb, brightness);
-				point(p, v, i + 1, j + 1, cx, cy, cz, rx, ry, rz, rgb, brightness);
-				point(p, v, i, j + 1, cx, cy, cz, rx, ry, rz, rgb, brightness);
+	private final PoseStack.Pose pose;
+	private final VertexConsumer out;
+	private final float bright;
+
+	public Shapes(PoseStack.Pose pose, VertexConsumer out, float bright) {
+		this.pose = pose;
+		this.out = out;
+		this.bright = bright;
+	}
+
+	/** A many-sided solid built from rings. Each ring is {y, radiusX, radiusZ}. */
+	public void loft(float cx, float cz, int color, float[]... rings) {
+		for (int i = 0; i + 1 < rings.length; i++) {
+			float[] a = rings[i], b = rings[i + 1];
+			float slope = ((b[1] + b[2]) - (a[1] + a[2])) / 2 / Math.max(0.3f, Math.abs(b[0] - a[0]));
+			for (int s = 0; s < SIDES; s++) {
+				double mid = 2 * Math.PI * (s + 0.5) / SIDES;
+				float front = (float) Math.cos(mid);
+				float light = 0.8f + 0.14f * front + 0.07f * (float) Math.sin(mid) + 0.18f * Math.max(-1, Math.min(1, slope));
+				light += (s % 2 == 0 ? 0.035f : -0.035f); // shows every side
+				int c = shade(color, light);
+				vertex(cx, cz, a, s, c);
+				vertex(cx, cz, b, s, c);
+				vertex(cx, cz, b, s + 1, c);
+				vertex(cx, cz, a, s + 1, c);
 			}
+		}
+		cap(cx, cz, rings[0], shade(color, 1.05f));
+		cap(cx, cz, rings[rings.length - 1], shade(color, 0.6f));
+	}
+
+	/** A faceted ball. */
+	public void ball(float x, float y, float z, float rx, float ry, float rz, int color) {
+		float[][] rings = new float[7][];
+		for (int i = 0; i < 7; i++) {
+			double lat = -Math.PI / 2 + Math.PI * i / 6;
+			float w = (float) Math.max(0.12, Math.cos(lat));
+			rings[i] = new float[] {y + ry * (float) Math.sin(lat), rx * w, rz * w};
+		}
+		loft(x, z, color, rings);
+	}
+
+	public void box(float x1, float y1, float z1, float x2, float y2, float z2, int color) {
+		Boxes.draw(pose, out, x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16, shade(color, 1) & 0xFFFFFF);
+	}
+
+	private void cap(float cx, float cz, float[] ring, int c) {
+		for (int s = 0; s < SIDES; s++) {
+			out.addVertex(pose, cx / 16, ring[0] / 16, cz / 16).setColor(c);
+			vertex(cx, cz, ring, s, c);
+			vertex(cx, cz, ring, s + 1, c);
+			out.addVertex(pose, cx / 16, ring[0] / 16, cz / 16).setColor(c);
 		}
 	}
 
-	private static void point(PoseStack.Pose p, VertexConsumer v, int i, int j, float cx, float cy, float cz,
-			float rx, float ry, float rz, int rgb, float brightness) {
-		double lat = Math.PI * i / RINGS - Math.PI / 2;
-		double lon = 2 * Math.PI * j / SLICES;
-		float nx = (float) (Math.cos(lat) * Math.sin(lon));
-		float ny = (float) Math.sin(lat);
-		float nz = (float) (-Math.cos(lat) * Math.cos(lon));
-		// soft light from above and in front
-		float light = (0.78f - 0.2f * ny - 0.08f * nz) * brightness;
-		int r = Math.min(255, (int) (((rgb >> 16) & 255) * light));
-		int g = Math.min(255, (int) (((rgb >> 8) & 255) * light));
-		int b = Math.min(255, (int) ((rgb & 255) * light));
-		v.addVertex(p, cx + rx * nx, cy + ry * ny, cz + rz * nz).setColor(0xFF000000 | r << 16 | g << 8 | b);
+	private void vertex(float cx, float cz, float[] ring, int s, int c) {
+		double angle = 2 * Math.PI * s / SIDES;
+		out.addVertex(pose, (cx + ring[1] * (float) Math.sin(angle)) / 16, ring[0] / 16,
+				(cz - ring[2] * (float) Math.cos(angle)) / 16).setColor(c);
+	}
+
+	private int shade(int rgb, float f) {
+		f *= bright;
+		int r = Math.min(255, (int) (((rgb >> 16) & 255) * f));
+		int g = Math.min(255, (int) (((rgb >> 8) & 255) * f));
+		int b = Math.min(255, (int) ((rgb & 255) * f));
+		return 0xFF000000 | r << 16 | g << 8 | b;
 	}
 }
