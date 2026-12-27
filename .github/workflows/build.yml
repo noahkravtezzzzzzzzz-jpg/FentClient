@@ -3,24 +3,24 @@ name: build
 on:
   push:
     branches:
-      - "**"
+      - main
   pull_request:
     branches:
-      - "**"
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: fentclient-build-${{ github.workflow }}-${{ github.ref }}
+  group: fentclient-build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Build and verify Fabric mod
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v6
@@ -35,8 +35,22 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
 
-      - name: Build mod
-        run: bash ./gradlew --no-daemon clean build
+      - name: Build mod (retry transient repository failures)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Build attempt ${attempt}/3"
+            if bash ./gradlew --no-daemon clean build; then
+              exit 0
+            fi
+            if (( attempt < 3 )); then
+              delay=$((attempt * 20))
+              echo "Build failed; retrying in ${delay}s in case a dependency repository is temporarily rate-limiting requests."
+              sleep "${delay}"
+            fi
+          done
+          echo "::error::Build failed after 3 attempts."
+          exit 1
 
       - name: Verify distributable JAR
         shell: bash
