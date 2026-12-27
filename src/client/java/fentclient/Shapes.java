@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /** Draws faceted, many-sided shapes. All sizes are in model pixels, y points down. */
 public class Shapes {
-	private static final int SIDES = 10;
+	private static final int SIDES = 32;
 
 	private final PoseStack.Pose pose;
 	private final VertexConsumer out;
@@ -25,8 +25,8 @@ public class Shapes {
 			for (int s = 0; s < SIDES; s++) {
 				double mid = 2 * Math.PI * (s + 0.5) / SIDES;
 				float front = (float) Math.cos(mid);
-				float light = 0.8f + 0.14f * front + 0.07f * (float) Math.sin(mid) + 0.18f * Math.max(-1, Math.min(1, slope));
-				light += (s % 2 == 0 ? 0.035f : -0.035f); // shows every side
+				float light = 0.76f + 0.18f * front + 0.09f * (float) Math.sin(mid) + 0.18f * Math.max(-1, Math.min(1, slope));
+				light += (s % 4 == 0 ? 0.055f : s % 2 == 0 ? 0.018f : -0.025f); // shows every side
 				int c = shade(color, light);
 				vertex(cx, cz, a, s, c);
 				vertex(cx, cz, b, s, c);

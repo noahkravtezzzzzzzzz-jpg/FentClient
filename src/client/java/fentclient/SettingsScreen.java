@@ -50,7 +50,7 @@ public class SettingsScreen extends Screen {
 			open("Keystroke settings", "keys");
 			rows.add(new Row("Move HUD boxes", () -> "OPEN", () -> -1, d -> minecraft.gui.setScreen(new HudEditScreen(this))));
 		} else if (tab == 1) {
-			pick("Character", () -> c.look.name(), d -> c.look = turn(c.look, d));
+			rows.add(new Row("Choose character", () -> c.look.name().replace('_', ' '), () -> -1, d -> { page = "characters"; build(); }));
 			pick("Outfit", () -> c.outfit.name(), d -> c.outfit = turn(c.outfit, d));
 			pick("Hat", () -> c.hat.name(), d -> c.hat = turn(c.hat, d));
 			pick("Glasses", () -> c.glasses.name(), d -> c.glasses = turn(c.glasses, d));
@@ -155,12 +155,39 @@ public class SettingsScreen extends Screen {
 			}
 			ry += ROW;
 		}
+        // Draw the character picker as a direct-selection grid; the click handler below uses the same bounds.
+        if ("characters".equals(page)) {
+            Config.Look[] looks = Config.Look.values();
+            int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
+            for (int i = 0; i < looks.length; i++) {
+                int col = i % 3, row = i / 3;
+                int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
+                boolean selected = Config.get().look == looks[i];
+                boolean hover = mouseX >= bx && mouseX < bx + cw && mouseY >= by && mouseY < by + ch;
+                Draw.round(g, bx, by, cw, ch, 6, selected ? 0xFF6C5CE7 : hover ? 0xFFFFFFFF : 0xAFFFFFFF);
+                String label = looks[i].name().replace('_', ' ');
+                g.text(font, label, bx + 6, by + 7, selected ? 0xFFFFFFFF : 0xFF26263A, false);
+            }
+        }
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int x = left(), y = top();
 		double mx = event.x(), my = event.y();
+		if ("characters".equals(page)) {
+			Config.Look[] looks = Config.Look.values();
+			int gx = x + 8, gy = y + 70, cw = (W - 22) / 3, ch = 22;
+			for (int i = 0; i < looks.length; i++) {
+				int col = i % 3, row = i / 3;
+				int bx = gx + col * (cw + 3), by = gy + row * (ch + 3);
+				if (mx >= bx && mx < bx + cw && my >= by && my < by + ch) {
+					Config.get().look = looks[i];
+					Config.save();
+					return true;
+				}
+			}
+		}
 		for (int i = 0; i < TABS.length; i++) {
 			int tx = x + 9 + i * TAB;
 			if (mx >= tx && mx < tx + TAB - 2 && my >= y + 24 && my < y + 42) {
